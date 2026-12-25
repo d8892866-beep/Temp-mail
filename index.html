@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b14">
+  <title>TEMP NOVA — Temporary Email</title>
+  <meta name="description" content="Create a temporary inbox and receive email online.">
+  <style>
+    :root{color-scheme:dark;--bg:#090b14;--panel:#111522;--panel2:#171d2d;--line:#283149;--text:#f4f6ff;--muted:#9ba6bd;--gold:#e8bd62;--blue:#7d9cff;--green:#5ed6a1}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d2742 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    .wrap{width:min(1050px,92%);margin:auto}.top{padding:26px 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{font-size:22px;font-weight:850;letter-spacing:1.8px}.brand span{color:var(--gold)}.tag{color:var(--muted);font-size:12px}
+    .hero{text-align:center;padding:44px 0 28px}.eyebrow{color:var(--gold);letter-spacing:2px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.08;margin:12px 0}.hero p{color:var(--muted);max-width:600px;margin:0 auto}
+    .panel{background:linear-gradient(145deg,#141a2a,#0f1320);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 55px #0005}
+    .address-label{font-size:12px;color:var(--muted);margin-bottom:8px}.address-row{display:flex;gap:10px;align-items:center}.address{min-width:0;flex:1;background:#090e1a;border:1px solid var(--line);border-radius:12px;padding:14px;color:#fff;font-size:16px;overflow-wrap:anywhere}
+    button{border:0;border-radius:11px;padding:12px 17px;font-weight:750;cursor:pointer;background:var(--gold);color:#17120a}button.secondary{background:#222b40;color:#eaf0ff;border:1px solid #35415c}button:disabled{opacity:.45;cursor:not-allowed}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}.status{color:var(--muted);font-size:12px;margin-top:13px;min-height:18px}.status.ok{color:var(--green)}.status.err{color:#ff9292}
+    .ad-slot{margin:20px 0;padding:16px;text-align:center;border:1px dashed #35415c;border-radius:12px;color:#75819b;font-size:12px;min-height:72px;display:grid;place-items:center}
+    .inbox-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 12px}.inbox-head h2{font-size:20px;margin:0}.count{font-size:12px;color:var(--muted)}
+    .mail-list{display:grid;gap:9px}.mail{width:100%;text-align:left;background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:14px;border-radius:12px;display:block}.mail:hover{border-color:#6176b2}.mail strong{display:block}.mail small{color:var(--muted)}.empty{padding:34px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+    .reader{margin-top:16px;display:none}.reader h3{margin:0 0 8px}.reader pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 ui-monospace,monospace;color:#dce4f7;background:#090e1a;border:1px solid var(--line);padding:16px;border-radius:12px;max-height:420px;overflow:auto}.reader .meta{color:var(--muted);font-size:12px;margin-bottom:12px}
+    footer{padding:32px 0 45px;color:var(--muted);font-size:12px;text-align:center}a{color:var(--gold)}.note{color:var(--muted);font-size:12px;margin-top:12px}
+    @media(max-width:600px){.top{padding:18px 0}.panel{padding:16px}.address-row{align-items:stretch;flex-direction:column}.address{font-size:14px}.hero{padding-top:30px}}
+  </style>
+</head>
+<body>
+  <header class="wrap top">
+    <div class="brand">TEMP <span>NOVA</span></div>
+    <div class="tag">FAST · SIMPLE · TEMPORARY</div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">YOUR TEMPORARY INBOX</div>
+      <h1>Privacy starts with<br><span style="color:var(--gold)">a fresh inbox.</span></h1>
+      <p>Create a temporary email address and check incoming messages from one simple dashboard.</p>
+    </section>
+
+    <section class="panel">
+      <div class="address-label">YOUR TEMPORARY EMAIL ADDRESS</div>
+      <div class="address-row">
+        <div class="address" id="address">Click “Create email” to get started</div>
+        <button class="secondary" id="copyBtn" disabled>Copy</button>
+      </div>
+      <div class="actions">
+        <button id="createBtn">＋ Create email</button>
+        <button class="secondary" id="refreshBtn" disabled>↻ Refresh inbox</button>
+        <button class="secondary" id="newBtn" disabled>New address</button>
+      </div>
+      <div class="status" id="status" aria-live="polite">Ready. Create an address to open your inbox.</div>
+      <div class="note">Do not use temporary email for important accounts, password recovery, banking, or private information. Messages may be accessible to anyone who obtains the address.</div>
+    </section>
+
+    <!-- Ad placement reserved. Only add ad code supplied by an authorized account holder, and follow the ad network's policies. -->
+    <div class="ad-slot" aria-label="Advertisement space">ADVERTISEMENT SPACE</div>
+
+    <section>
+      <div class="inbox-head"><h2>Inbox</h2><div class="count" id="count">0 messages</div></div>
+      <div class="mail-list" id="mailList"><div class="empty">Your inbox is empty. Incoming messages will appear here.</div></div>
+      <div class="reader panel" id="reader">
+        <h3 id="readSubject">Message</h3>
+        <div class="meta" id="readMeta"></div>
+        <pre id="readBody"></pre>
+      </div>
+    </section>
+    <div class="ad-slot" aria-label="Advertisement space">ADVERTISEMENT SPACE</div>
+  </main>
+  <footer class="wrap">
+    TEMP NOVA · Temporary inbox service powered by <a href="https://mail.tm/" target="_blank" rel="noopener noreferrer">Mail.tm</a>.
+    <br>Use responsibly. This demo does not provide guaranteed privacy or permanent storage.
+  </footer>
+
+<script>
+(() => {
+  "use strict";
+  const API = "https://api.mail.tm";
+  const $ = (id) => document.getElementById(id);
+  let session = null;
+  let refreshTimer = null;
+  let messages = [];
+  const setStatus = (msg, kind="") => { $("status").textContent = msg; $("status").className = "status " + kind; };
+  const api = async (path, options={}) => {
+    const response = await fetch(API + path, {
+      ...options,
+      headers: { "Accept":"application/ld+json", ...(options.body ? {"Content-Type":"application/json"} : {}), ...(session?.token ? {"Authorization":"Bearer "+session.token} : {}), ...(options.headers||{}) }
+    });
+    if (!response.ok) {
+      let detail = "";
+      try { const body = await response.json(); detail = body.detail || body["hydra:description"] || body.message || ""; } catch {}
+      throw new Error(detail || `Email service error (${response.status})`);
+    }
+    if (response.status === 204) return null;
+    return response.json();
+  };
+  const randomName = () => "nova" + crypto.getRandomValues(new Uint32Array(2)).join("").slice(0,13);
+  const randomPassword = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2,"0")).join("");
+
+  async function createEmail() {
+    $("createBtn").disabled = true;
+    setStatus("Creating your temporary inbox…");
+    try {
+      const domainData = await api("/domains");
+      const domains = (domainData["hydra:member"] || []).filter(d => d.isActive && !d.isPrivate);
+      if (!domains.length) throw new Error("No public email domains are currently available. Please try again later.");
+      let created = false, lastError;
+      for (let attempt=0; attempt<4 && !created; attempt++) {
+        const address = randomName() + "@" + domains[Math.floor(Math.random()*domains.length)].domain;
+        const password = randomPassword();
+        try {
+          await api("/accounts", {method:"POST", body:JSON.stringify({address,password})});
+          const auth = await api("/token", {method:"POST", body:JSON.stringify({address,password})});
+          session = {address, password, token:auth.token};
+          created = true;
+        } catch (e) { lastError = e; }
+      }
+      if (!created) throw (lastError || new Error("Could not create an address."));
+      $("address").textContent = session.address;
+      $("copyBtn").disabled = false; $("refreshBtn").disabled = false; $("newBtn").disabled = false;
+      $("reader").style.display = "none";
+      await refreshInbox();
+      setStatus("Your inbox is ready. Keep this browser tab open to access it.", "ok");
+      if (refreshTimer) clearInterval(refreshTimer);
+      refreshTimer = setInterval(() => { if (session) refreshInbox(true); }, 12000);
+    } catch (e) {
+      setStatus(e.message + " Check whether the email API is available and try again.", "err");
+    } finally { $("createBtn").disabled = false; }
+  }
+
+  async function refreshInbox(silent=false) {
+    if (!session) return;
+    if (!silent) setStatus("Checking for new messages…");
+    try {
+      const data = await api("/messages");
+      messages = data["hydra:member"] || [];
+      renderMessages();
+      if (!silent) setStatus("Inbox updated.", "ok");
+    } catch (e) { if (!silent) setStatus(e.message, "err"); }
+  }
+
+  function renderMessages() {
+    $("count").textContent = `${messages.length} message${messages.length===1?"":"s"}`;
+    const list = $("mailList"); list.replaceChildren();
+    if (!messages.length) {
+      const empty = document.createElement("div"); empty.className="empty";
+      empty.textContent="No messages yet. This inbox checks automatically every 12 seconds.";
+      list.append(empty); return;
+    }
+    messages.forEach(message => {
+      const btn = document.createElement("button"); btn.className="mail";
+      const subject = document.createElement("strong"); subject.textContent=message.subject || "(No subject)";
+      const sender = document.createElement("small"); sender.textContent=`From: ${message.from?.address || "Unknown"} · ${new Date(message.createdAt).toLocaleString()}`;
+      const intro = document.createElement("div"); intro.className="note"; intro.textContent=message.intro || "Open to read this message";
+      btn.append(subject,sender,intro);
+      btn.addEventListener("click",()=>readMessage(message.id));
+      list.append(btn);
+    });
+  }
+
+  async function readMessage(id) {
+    setStatus("Opening message…");
+    try {
+      const msg = await api("/messages/"+encodeURIComponent(id));
+      $("readSubject").textContent = msg.subject || "(No subject)";
+      $("readMeta").textContent = `From: ${msg.from?.address || "Unknown"} · To: ${(msg.to||[]).map(x=>x.address).join(", ")}`;
+      let body = msg.text;
+      if (Array.isArray(body)) body = body.join("\n");
+      if (!body && msg.html) {
+        const html = Array.isArray(msg.html) ? msg.html.join("\n") : msg.html;
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        body = doc.body.textContent || "This message has no readable text version.";
+      }
+      $("readBody").textContent = body || msg.intro || "This message has no text content.";
+      $("reader").style.display="block";
+      $("reader").scrollIntoView({behavior:"smooth",block:"nearest"});
+      setStatus("Message opened.", "ok");
+    } catch(e) { setStatus(e.message,"err"); }
+  }
+
+  $("createBtn").addEventListener("click", createEmail);
+  $("newBtn").addEventListener("click", createEmail);
+  $("refreshBtn").addEventListener("click",()=>refreshInbox());
+  $("copyBtn").addEventListener("click",async()=>{
+    if (!session) return;
+    try { await navigator.clipboard.writeText(session.address); setStatus("Email address copied.","ok"); }
+    catch { setStatus("Copy failed. Select and copy the address manually.","err"); }
+  });
+  window.addEventListener("beforeunload",()=>{if(refreshTimer)clearInterval(refreshTimer);});
+})();
+</script>
+</body>
+</html>
